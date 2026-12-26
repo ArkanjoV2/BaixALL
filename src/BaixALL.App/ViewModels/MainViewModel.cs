@@ -462,8 +462,13 @@ public partial class MainViewModel : ObservableObject
             string friendlyMessage = ex switch
             {
                 ArgumentException argEx => argEx.Message,
+                YtDlpErrorException ytEx => ytEx.Message,
                 InvalidOperationException invEx => invEx.Message,
-                _ => YtDlpService.ParseYtDlpError(ex.Message)
+                _ => YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
+                    Platform: _platformService.DetectPlatform(UrlInput),
+                    Url: UrlInput,
+                    StandardError: ex.Message,
+                    Operation: "analyze_video")).UserMessage
             };
 
             ShowNotification(friendlyMessage, "Error");
@@ -542,6 +547,7 @@ public partial class MainViewModel : ObservableObject
             string friendlyMessage = ex switch
             {
                 ArgumentException argEx => argEx.Message,
+                YtDlpErrorException ytEx => ytEx.Message,
                 _ => "Não foi possível carregar a playlist. Verifique se a playlist é pública ou não listada."
             };
 

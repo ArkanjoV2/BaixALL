@@ -17,6 +17,7 @@ public class YtDlpService : IYtDlpService
 {
     private readonly IDependencyManager _dependencyManager;
     private readonly ILoggerService? _logger;
+    private static readonly PlatformService _platformService = new();
     private static readonly object _fileMoveLock = new();
 
     public const string ProgressTemplate = "baixall_prog:[%(progress.downloaded_bytes)s/%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(progress._percent_str)s|%(progress.status)s]";
@@ -37,6 +38,7 @@ public class YtDlpService : IYtDlpService
 
         var arguments = new List<string>
         {
+            "--encoding", "utf-8",
             "-J",
             "--no-playlist",
             "--skip-download",
@@ -85,9 +87,17 @@ public class YtDlpService : IYtDlpService
                 }
             }
 
-            var friendlyError = ParseYtDlpError(result.StandardError);
-            _logger?.Error($"Falha ao analisar vídeo. Saída: {result.StandardError}");
-            throw new InvalidOperationException(friendlyError);
+            var platform = _platformService.DetectPlatform(url);
+            var classification = YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
+                Platform: platform,
+                Url: url,
+                StandardError: result.StandardError,
+                StandardOutput: result.StandardOutput,
+                ExitCode: result.ExitCode,
+                Operation: "analyze_video"));
+
+            _logger?.Error($"Falha ao analisar vídeo [{classification.EffectivePlatform} / {classification.Kind}] (exit {result.ExitCode}). Stderr: {YtDlpErrorClassifier.SanitizeForLog(result.StandardError)} | Stdout: {YtDlpErrorClassifier.SanitizeForLog(TruncateForLog(result.StandardOutput))}");
+            throw new YtDlpErrorException(classification);
         }
 
         try
@@ -112,6 +122,7 @@ public class YtDlpService : IYtDlpService
 
         var arguments = new List<string>
         {
+            "--encoding", "utf-8",
             "-J",
             "--flat-playlist",
             "--skip-download",
@@ -140,9 +151,17 @@ public class YtDlpService : IYtDlpService
 
         if (!result.IsSuccess)
         {
-            var friendlyError = ParseYtDlpError(result.StandardError);
-            _logger?.Error($"Falha ao analisar playlist. Saída: {result.StandardError}");
-            throw new InvalidOperationException(friendlyError);
+            var platform = _platformService.DetectPlatform(playlistUrl);
+            var classification = YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
+                Platform: platform,
+                Url: playlistUrl,
+                StandardError: result.StandardError,
+                StandardOutput: result.StandardOutput,
+                ExitCode: result.ExitCode,
+                Operation: "analyze_playlist"));
+
+            _logger?.Error($"Falha ao analisar playlist [{classification.EffectivePlatform} / {classification.Kind}] (exit {result.ExitCode}). Stderr: {YtDlpErrorClassifier.SanitizeForLog(result.StandardError)} | Stdout: {YtDlpErrorClassifier.SanitizeForLog(TruncateForLog(result.StandardOutput))}");
+            throw new YtDlpErrorException(classification);
         }
 
         try
@@ -179,6 +198,7 @@ public class YtDlpService : IYtDlpService
 
         var arguments = new List<string>
         {
+            "--encoding", "utf-8",
             "--newline",
             "--no-warnings",
             "--progress-template", ProgressTemplate
@@ -297,9 +317,17 @@ public class YtDlpService : IYtDlpService
                     !request.IsAudioOnly &&
                     request.Format?.WatermarkStatus == WatermarkStatus.NoWatermark;
 
-                var friendlyError = ParseYtDlpError(result.StandardError, isCleanTikTokRequest);
-                _logger?.Error($"Falha no download. Erro: {result.StandardError}");
-                throw new InvalidOperationException(friendlyError);
+                var classification = YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
+                    Platform: request.Platform,
+                    Url: request.VideoUrl,
+                    StandardError: result.StandardError,
+                    StandardOutput: result.StandardOutput,
+                    ExitCode: result.ExitCode,
+                    Operation: request.IsAudioOnly ? "download_audio" : "download_video",
+                    IsCleanTikTokRequest: isCleanTikTokRequest));
+
+                _logger?.Error($"Falha no download [{classification.EffectivePlatform} / {classification.Kind}] (exit {result.ExitCode}). Stderr: {YtDlpErrorClassifier.SanitizeForLog(result.StandardError)} | Stdout: {YtDlpErrorClassifier.SanitizeForLog(TruncateForLog(result.StandardOutput))}");
+                throw new YtDlpErrorException(classification);
             }
 
             // Localiza o arquivo final resultante dentro do diretório temporário do job
@@ -522,7 +550,11 @@ public class YtDlpService : IYtDlpService
 
     private Dictionary<string, string> BuildProcessEnvironment()
     {
-        var env = new Dictionary<string, string>();
+        var env = new Dictionary<string, string>
+        {
+            ["PYTHONUTF8"] = "1",
+            ["PYTHONIOENCODING"] = "utf-8"
+        };
         var currentPath = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
 
         // Inclui diretórios gerenciados de Deno e FFmpeg no PATH do processo filho
@@ -541,108 +573,39 @@ public class YtDlpService : IYtDlpService
         return env;
     }
 
+    private static string TruncateForLog(string? text, int maxLength = 2048)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return string.Empty;
+        }
+
+        return text.Length <= maxLength ? text : text[..maxLength] + "...[truncado]";
+    }
+
     public static string ParseYtDlpError(string? rawError, bool isCleanTikTokRequest = false)
     {
-        if (string.IsNullOrWhiteSpace(rawError))
-            return "Ocorreu um erro desconhecido durante a operação.";
+        return YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
+            StandardError: rawError,
+            IsCleanTikTokRequest: isCleanTikTokRequest)).UserMessage;
+    }
 
-        var lower = rawError.ToLowerInvariant();
-
-        if (lower.Contains("your ip address is blocked from accessing this post") || lower.Contains("status code 10204"))
-            return "O TikTok bloqueou o acesso a esta publicação a partir da sua conexão ou região.";
-
-        if (lower.Contains("you do not have permission to view this post") ||
-            lower.Contains("status code 10216") ||
-            lower.Contains("status code 10222") ||
-            lower.Contains("tiktok is requiring login") ||
-            lower.Contains("not be comfortable for some audiences"))
-            return "Este vídeo do TikTok é privado, possui restrição de idade ou exige login na plataforma. O BaixALL opera apenas com vídeos públicos.";
-
-        if (lower.Contains("status code 10202") ||
-            lower.Contains("status code 10221") ||
-            lower.Contains("status code 10203") ||
-            lower.Contains("status code 10215") ||
-            (lower.Contains("tiktok") && (lower.Contains("video not available") || lower.Contains("unable to find video"))))
-            return "Este vídeo do TikTok foi removido ou não está mais disponível.";
-
-        if (lower.Contains("unsupported url: https://www.tiktok.com/?_r=1") ||
-            lower.Contains("unsupported url: https://www.tiktok.com/"))
-            return "O link curto do TikTok expirou, é inválido ou não redirecionou para um vídeo público.";
-
-        if (lower.Contains("requested format is not available"))
-        {
-            if (isCleanTikTokRequest)
-            {
-                return "A fonte sem marca-d'água selecionada deixou de estar disponível para este vídeo. O download foi encerrado sem utilizar outra fonte não verificada.";
-            }
-
-            return "O formato de vídeo solicitado não está disponível nesta publicação.";
-        }
-
-        if (lower.Contains("no video could be found in this tweet"))
-            return "Esta publicação do X/Twitter não contém nenhum vídeo.";
-
-        if (lower.Contains("no video formats found") || lower.Contains("no video could be found"))
-            return "Esta publicação não contém vídeos disponíveis para download.";
-
-        if (lower.Contains("this tweet has been deleted") || lower.Contains("tweet not found") || lower.Contains("status does not exist"))
-            return "Esta publicação do X/Twitter foi excluída ou não existe mais.";
-
-        if (lower.Contains("instagram api is not granting access") || lower.Contains("empty media response"))
-            return "O Instagram restringiu o acesso público a esta publicação (exige login na plataforma ou conteúdo privado). O BaixALL opera apenas com mídias públicas e não armazena credenciais do usuário.";
-
-        if (lower.Contains("this content is unreachable") || lower.Contains("use --cookies-from-browser"))
-            return "O download de Stories do Instagram exige login com conta de usuário, o que não é suportado pelo BaixALL por motivos de segurança.";
-
-        if (lower.Contains("url has expired") || lower.Contains("signature has expired") || lower.Contains("signature expired") || (lower.Contains("http error 403") && lower.Contains("fbcdn")))
-            return "O link temporário da mídia expirou. Realize uma nova análise da publicação para obter links atualizados.";
-
-        if (lower.Contains("http error 429") || lower.Contains("too many requests"))
-            return "A plataforma atingiu temporariamente o limite de requisições para o seu endereço IP. Aguarde alguns minutos antes de tentar novamente.";
-
-        if (lower.Contains("private video"))
-            return "Este vídeo é privado e não pode ser acessado publicamente.";
-
-        if (lower.Contains("video unavailable") || lower.Contains("is unavailable") || lower.Contains("not available") || lower.Contains("video is unavailable"))
-            return "Este vídeo não está disponível no YouTube.";
-
-        if (lower.Contains("this video has been removed") || lower.Contains("video has been removed"))
-            return "Este vídeo foi removido pelo YouTube ou pelo criador.";
-
-        if (lower.Contains("post has been removed") || lower.Contains("media has been deleted"))
-            return "Esta publicação foi removida pelo autor ou pela plataforma.";
-
-        if (lower.Contains("account is private") || lower.Contains("is private"))
-            return "Esta publicação é privada e não pode ser acessada sem autorização do autor.";
-
-        if (lower.Contains("sign in to confirm your age"))
-            return "Este vídeo requer autenticação de idade e não pode ser baixado sem login.";
-
-        if (lower.Contains("confirm you’re not a bot") || lower.Contains("bot detection"))
-            return "O YouTube solicitou verificação anti-bot. Certifique-se de que o Deno está atualizado.";
-
-        if (lower.Contains("unable to download") || lower.Contains("no internet") || lower.Contains("failed to establish a new connection") || lower.Contains("getaddrinfo failed"))
-            return "Falha de conexão com o YouTube. Verifique sua conexão com a internet.";
-
-        if (lower.Contains("incomplete youtube id") || lower.Contains("is not a valid url"))
-            return "A URL informada não é válida para o YouTube.";
-
-        if (lower.Contains("http error 403"))
-            return "O YouTube recusou o acesso (HTTP 403). Tente atualizar o yt-dlp nas configurações.";
-
-        if (lower.Contains("disk full") || lower.Contains("there is not enough space on the disk"))
-            return "Não há espaço em disco suficiente para completar o download.";
-
-        // Retorna a última linha relevante de erro se não mapeada
-        var lines = rawError.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-            .Where(l => l.StartsWith("ERROR:", StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        if (lines.Any())
-        {
-            return lines.Last().Replace("ERROR:", "").Trim();
-        }
-
-        return "O YouTube retornou um erro ao processar o vídeo. Verifique os logs para detalhes técnicos.";
+    public static string ParseYtDlpError(
+        string? rawError,
+        PlatformType platform,
+        string? url = null,
+        bool isCleanTikTokRequest = false,
+        string? standardOutput = null,
+        int? exitCode = null,
+        string? operation = null)
+    {
+        return YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
+            Platform: platform,
+            Url: url,
+            StandardError: rawError,
+            StandardOutput: standardOutput,
+            ExitCode: exitCode,
+            Operation: operation,
+            IsCleanTikTokRequest: isCleanTikTokRequest)).UserMessage;
     }
 }
