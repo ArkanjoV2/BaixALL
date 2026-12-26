@@ -349,6 +349,7 @@ public class DownloadService : IDownloadService
             string friendlyMessage = ex switch
             {
                 FileNotFoundException => "O arquivo resultante não foi localizado após o download.",
+                YtDlpErrorException ytEx => ytEx.Message,
                 InvalidOperationException ioe when IsUserFacingDownloadError(ioe.Message) => ioe.Message,
                 _ => "O download não pôde ser concluído."
             };
