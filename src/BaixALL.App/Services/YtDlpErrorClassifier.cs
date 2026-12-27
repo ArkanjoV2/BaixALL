@@ -19,11 +19,26 @@ public static class YtDlpErrorClassifier
         @"(?i)(cookie|set-cookie|authorization)\s*[:=]\s*[^\r\n]+",
         RegexOptions.Compiled);
 
+    private static readonly Regex SensitiveCookiesArgRegex = new(
+        @"(?i)(--cookies\s+)(""[^""]+""|\S+)",
+        RegexOptions.Compiled);
+
+    private static readonly Regex EphemeralLeaseFileRegex = new(
+        @"(?i)[^\s""']*yt_lease_[0-9a-f]+\.txt",
+        RegexOptions.Compiled);
+
     public const string YouTubeAntiBotMessage =
         "O YouTube solicitou uma verificação de segurança para esta conexão ou sessão.\n\n" +
         "O BaixALL não consegue concluir essa verificação automaticamente.\n\n" +
         "Aguarde e tente novamente mais tarde. Se o problema persistir, verifique se o vídeo pode ser reproduzido normalmente na mesma conexão e considere testar outra rede confiável.\n\n" +
         "Essa restrição é aplicada pelo próprio YouTube e não significa necessariamente que o vídeo seja privado ou que esteja indisponível.";
+
+    public const string YouTubeAntiBotWithSessionMessage =
+        "O YouTube continuou solicitando verificação de segurança mesmo com uma sessão configurada.\n\n" +
+        "Os cookies configurados podem ter expirado ou sido invalidados pelo navegador. Abra o Assistente de Sessão do YouTube para reconectar (de preferência em janela anônima fechada logo após copiar) ou desconectar a sessão atual.";
+
+    public const string BrowserCookieReadFailureMessage =
+        "Não foi possível ler os cookies do perfil do navegador configurado (o banco de cookies pode estar bloqueado ou ausente). Feche o navegador e tente novamente, ou utilize a opção 'Colar Sessão' no Assistente do YouTube.";
 
     public const string InstagramStoryAuthMessage =
         "O download de Stories do Instagram exige login com conta de usuário, o que não é suportado pelo BaixALL por motivos de segurança.";
@@ -197,12 +212,28 @@ public static class YtDlpErrorClassifier
                 platform);
         }
 
+        // 8b. Falha de leitura/descriptografia de banco de cookies do navegador
+        if (normalized.Contains("could not find firefox cookies database") ||
+            normalized.Contains("failed to decrypt with dpapi") ||
+            (normalized.Contains("could not copy") && normalized.Contains("cookie")) ||
+            (context.HasActiveYouTubeSession && normalized.Contains("database is locked")))
+        {
+            return new YtDlpErrorClassification(
+                YtDlpErrorKind.BrowserCookieReadFailure,
+                BrowserCookieReadFailureMessage,
+                platform);
+        }
+
         // 9. Verificação anti-bot do YouTube (exige contexto de plataforma YouTube)
         if (platform == PlatformType.YouTube && IsYouTubeAntiBotSignal(normalized))
         {
+            var antiBotMsg = context.HasActiveYouTubeSession
+                ? YouTubeAntiBotWithSessionMessage
+                : YouTubeAntiBotMessage;
+
             return new YtDlpErrorClassification(
                 YtDlpErrorKind.YouTubeAntiBot,
-                YouTubeAntiBotMessage,
+                antiBotMsg,
                 PlatformType.YouTube,
                 DiagnosticHint: "Restrição anti-bot/LOGIN_REQUIRED detectada pelo YouTube. Consulte o log técnico para o código de saída e a saída original (sem credenciais).");
         }
@@ -414,7 +445,10 @@ public static class YtDlpErrorClassifier
             return string.Empty;
         }
 
-        return SensitiveHeaderRegex.Replace(input, "$1: [REDACTED]");
+        var result = SensitiveHeaderRegex.Replace(input, "$1: [REDACTED]");
+        result = SensitiveCookiesArgRegex.Replace(result, "$1[REDACTED]");
+        result = EphemeralLeaseFileRegex.Replace(result, "[REDACTED_SESSION_FILE]");
+        return result;
     }
 
     internal static PlatformType ResolveEffectivePlatform(YtDlpErrorContext context, string lowerRaw)

@@ -19,6 +19,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IUpdateService _updateService;
     private readonly IDownloadService _downloadService;
     private readonly ILoggerService? _logger;
+    private readonly IYouTubeSessionService? _youTubeSessionService;
     private bool _isInitializing = true;
 
     [ObservableProperty]
@@ -34,7 +35,16 @@ public partial class SettingsViewModel : ObservableObject
     private bool _autoCheckUpdates = true;
 
     [ObservableProperty]
+    private bool _autoUpdateYtDlpOnStartup;
+
+    [ObservableProperty]
     private bool _autoPasteClipboard = true;
+
+    [ObservableProperty]
+    private string _youTubeSessionStatusText = "Desconectada — Modo público padrão (nenhum cookie é enviado)";
+
+    [ObservableProperty]
+    private bool _hasActiveYouTubeSession;
 
     [ObservableProperty]
     private IReadOnlyList<DependencyItem> _dependencies = new List<DependencyItem>();
@@ -52,19 +62,27 @@ public partial class SettingsViewModel : ObservableObject
     public List<string> ThemeOptions { get; } = new() { "System", "Dark", "Light" };
 
     public event Action<string>? ThemeChanged;
+    public event EventHandler? OpenSessionAssistantRequested;
 
     public SettingsViewModel(
         ISettingsService settingsService,
         IDependencyManager dependencyManager,
         IUpdateService updateService,
         IDownloadService downloadService,
-        ILoggerService? logger = null)
+        ILoggerService? logger = null,
+        IYouTubeSessionService? youTubeSessionService = null)
     {
         _settingsService = settingsService;
         _dependencyManager = dependencyManager;
         _updateService = updateService;
         _downloadService = downloadService;
         _logger = logger;
+        _youTubeSessionService = youTubeSessionService;
+
+        if (_youTubeSessionService != null)
+        {
+            _youTubeSessionService.SessionChanged += (_, _) => RefreshYouTubeSessionState();
+        }
 
         _isInitializing = true;
         LoadFromSettings();
@@ -78,8 +96,23 @@ public partial class SettingsViewModel : ObservableObject
         MaxConcurrentDownloads = s.MaxConcurrentDownloads;
         Theme = s.Theme;
         AutoCheckUpdates = s.AutoCheckUpdates;
+        AutoUpdateYtDlpOnStartup = s.AutoUpdateYtDlpOnStartup;
         AutoPasteClipboard = s.AutoPasteClipboard;
         Dependencies = _dependencyManager.GetDependencies();
+        RefreshYouTubeSessionState();
+    }
+
+    public void RefreshYouTubeSessionState()
+    {
+        if (_youTubeSessionService == null)
+        {
+            HasActiveYouTubeSession = false;
+            YouTubeSessionStatusText = "Desconectada — Modo público padrão (nenhum cookie é enviado)";
+            return;
+        }
+
+        HasActiveYouTubeSession = _youTubeSessionService.HasActiveSession;
+        YouTubeSessionStatusText = _youTubeSessionService.GetStatusSummary();
     }
 
     partial void OnMaxConcurrentDownloadsChanged(int value)
@@ -95,6 +128,18 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     partial void OnAutoPasteClipboardChanged(bool value)
+    {
+        if (_isInitializing) return;
+        Save();
+    }
+
+    partial void OnAutoCheckUpdatesChanged(bool value)
+    {
+        if (_isInitializing) return;
+        Save();
+    }
+
+    partial void OnAutoUpdateYtDlpOnStartupChanged(bool value)
     {
         if (_isInitializing) return;
         Save();
@@ -124,6 +169,7 @@ public partial class SettingsViewModel : ObservableObject
         s.MaxConcurrentDownloads = MaxConcurrentDownloads;
         s.Theme = Theme;
         s.AutoCheckUpdates = AutoCheckUpdates;
+        s.AutoUpdateYtDlpOnStartup = AutoUpdateYtDlpOnStartup;
         s.AutoPasteClipboard = AutoPasteClipboard;
 
         _settingsService.SaveSettings();
@@ -214,6 +260,20 @@ public partial class SettingsViewModel : ObservableObject
         {
             _logger?.Error("Erro ao abrir pasta de logs.", ex);
         }
+    }
+
+    [RelayCommand]
+    private void OpenYouTubeSessionAssistant()
+    {
+        OpenSessionAssistantRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private void DisconnectYouTubeSession()
+    {
+        _youTubeSessionService?.ClearSession();
+        RefreshYouTubeSessionState();
+        StatusMessage = "Sessão do YouTube desconectada e apagada com segurança.";
     }
 
     [RelayCommand]

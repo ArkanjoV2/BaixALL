@@ -17,15 +17,20 @@ public class YtDlpService : IYtDlpService
 {
     private readonly IDependencyManager _dependencyManager;
     private readonly ILoggerService? _logger;
+    private readonly IYouTubeSessionService? _youTubeSessionService;
     private static readonly PlatformService _platformService = new();
     private static readonly object _fileMoveLock = new();
 
     public const string ProgressTemplate = "baixall_prog:[%(progress.downloaded_bytes)s/%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(progress._percent_str)s|%(progress.status)s]";
 
-    public YtDlpService(IDependencyManager dependencyManager, ILoggerService? logger = null)
+    public YtDlpService(
+        IDependencyManager dependencyManager,
+        ILoggerService? logger = null,
+        IYouTubeSessionService? youTubeSessionService = null)
     {
         _dependencyManager = dependencyManager;
         _logger = logger;
+        _youTubeSessionService = youTubeSessionService;
     }
 
     public async Task<JsonDocument> GetMetadataJsonAsync(string url, CancellationToken ct = default)
@@ -54,6 +59,10 @@ public class YtDlpService : IYtDlpService
             arguments.Add("--ffmpeg-location");
             arguments.Add(ffmpegDir);
         }
+
+        var platform = _platformService.DetectPlatform(url);
+        using var sessionLease = AcquireYouTubeSessionLeaseIfEligible(platform, url);
+        ApplySessionArguments(arguments, sessionLease);
 
         arguments.Add(url);
 
@@ -87,14 +96,14 @@ public class YtDlpService : IYtDlpService
                 }
             }
 
-            var platform = _platformService.DetectPlatform(url);
             var classification = YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
                 Platform: platform,
                 Url: url,
                 StandardError: result.StandardError,
                 StandardOutput: result.StandardOutput,
                 ExitCode: result.ExitCode,
-                Operation: "analyze_video"));
+                Operation: "analyze_video",
+                HasActiveYouTubeSession: sessionLease != null));
 
             _logger?.Error($"Falha ao analisar vídeo [{classification.EffectivePlatform} / {classification.Kind}] (exit {result.ExitCode}). Stderr: {YtDlpErrorClassifier.SanitizeForLog(result.StandardError)} | Stdout: {YtDlpErrorClassifier.SanitizeForLog(TruncateForLog(result.StandardOutput))}");
             throw new YtDlpErrorException(classification);
@@ -137,6 +146,10 @@ public class YtDlpService : IYtDlpService
             arguments.Add(ffmpegDir);
         }
 
+        var platform = _platformService.DetectPlatform(playlistUrl);
+        using var sessionLease = AcquireYouTubeSessionLeaseIfEligible(platform, playlistUrl);
+        ApplySessionArguments(arguments, sessionLease);
+
         arguments.Add(playlistUrl);
 
         var env = BuildProcessEnvironment();
@@ -151,14 +164,14 @@ public class YtDlpService : IYtDlpService
 
         if (!result.IsSuccess)
         {
-            var platform = _platformService.DetectPlatform(playlistUrl);
             var classification = YtDlpErrorClassifier.Classify(new YtDlpErrorContext(
                 Platform: platform,
                 Url: playlistUrl,
                 StandardError: result.StandardError,
                 StandardOutput: result.StandardOutput,
                 ExitCode: result.ExitCode,
-                Operation: "analyze_playlist"));
+                Operation: "analyze_playlist",
+                HasActiveYouTubeSession: sessionLease != null));
 
             _logger?.Error($"Falha ao analisar playlist [{classification.EffectivePlatform} / {classification.Kind}] (exit {result.ExitCode}). Stderr: {YtDlpErrorClassifier.SanitizeForLog(result.StandardError)} | Stdout: {YtDlpErrorClassifier.SanitizeForLog(TruncateForLog(result.StandardOutput))}");
             throw new YtDlpErrorException(classification);
@@ -267,6 +280,9 @@ public class YtDlpService : IYtDlpService
             }
         }
 
+        using var sessionLease = AcquireYouTubeSessionLeaseIfEligible(request.Platform, request.VideoUrl);
+        ApplySessionArguments(arguments, sessionLease);
+
         arguments.Add("-o");
         arguments.Add(outputTemplate);
         arguments.Add(request.VideoUrl);
@@ -324,7 +340,8 @@ public class YtDlpService : IYtDlpService
                     StandardOutput: result.StandardOutput,
                     ExitCode: result.ExitCode,
                     Operation: request.IsAudioOnly ? "download_audio" : "download_video",
-                    IsCleanTikTokRequest: isCleanTikTokRequest));
+                    IsCleanTikTokRequest: isCleanTikTokRequest,
+                    HasActiveYouTubeSession: sessionLease != null));
 
                 _logger?.Error($"Falha no download [{classification.EffectivePlatform} / {classification.Kind}] (exit {result.ExitCode}). Stderr: {YtDlpErrorClassifier.SanitizeForLog(result.StandardError)} | Stdout: {YtDlpErrorClassifier.SanitizeForLog(TruncateForLog(result.StandardOutput))}");
                 throw new YtDlpErrorException(classification);
@@ -571,6 +588,38 @@ public class YtDlpService : IYtDlpService
         }
 
         return env;
+    }
+
+    private EphemeralCookieLease? AcquireYouTubeSessionLeaseIfEligible(PlatformType expectedPlatform, string? url)
+    {
+        if (_youTubeSessionService == null ||
+            expectedPlatform != PlatformType.YouTube ||
+            string.IsNullOrWhiteSpace(url) ||
+            _platformService.DetectPlatform(url) != PlatformType.YouTube)
+        {
+            return null;
+        }
+
+        return _youTubeSessionService.TryAcquireLeaseForPlatform(PlatformType.YouTube);
+    }
+
+    private static void ApplySessionArguments(List<string> arguments, EphemeralCookieLease? lease)
+    {
+        if (lease == null)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(lease.TempCookiesFilePath))
+        {
+            arguments.Add("--cookies");
+            arguments.Add(lease.TempCookiesFilePath);
+        }
+        else if (!string.IsNullOrWhiteSpace(lease.BrowserName))
+        {
+            arguments.Add("--cookies-from-browser");
+            arguments.Add(lease.BrowserName);
+        }
     }
 
     private static string TruncateForLog(string? text, int maxLength = 2048)

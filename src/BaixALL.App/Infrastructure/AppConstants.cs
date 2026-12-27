@@ -20,6 +20,9 @@ public static class AppConstants
 
     public static readonly string ToolsFolder = Path.Combine(LocalAppDataFolder, "tools");
     public static readonly string LogsFolder = Path.Combine(LocalAppDataFolder, "logs");
+    public static readonly string AuthFolder = Path.Combine(LocalAppDataFolder, "auth");
+    public static readonly string EphemeralCookiesTempFolder = Path.Combine(AuthFolder, "tmp");
+    public static readonly string YouTubeEncryptedCookiesPath = Path.Combine(AuthFolder, "yt_session.dpapi");
     public static readonly string SettingsFilePath = Path.Combine(LocalAppDataFolder, "settings.json");
     public static readonly string HistoryFilePath = Path.Combine(LocalAppDataFolder, "history.json");
 

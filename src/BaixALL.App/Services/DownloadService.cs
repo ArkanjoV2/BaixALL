@@ -346,6 +346,7 @@ public class DownloadService : IDownloadService
             }
 
             _logger?.Error($"Erro durante download de '{item.Title}'.", ex);
+            var errorKind = ex is YtDlpErrorException ytErr ? ytErr.Classification.Kind : YtDlpErrorKind.Unknown;
             string friendlyMessage = ex switch
             {
                 FileNotFoundException => "O arquivo resultante não foi localizado após o download.",
@@ -353,7 +354,7 @@ public class DownloadService : IDownloadService
                 InvalidOperationException ioe when IsUserFacingDownloadError(ioe.Message) => ioe.Message,
                 _ => "O download não pôde ser concluído."
             };
-            _dispatcher.Invoke(() => item.MarkError(friendlyMessage));
+            _dispatcher.Invoke(() => item.MarkError(friendlyMessage, errorKind));
         }
         finally
         {

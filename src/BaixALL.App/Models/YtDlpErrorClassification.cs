@@ -21,7 +21,8 @@ public enum YtDlpErrorKind
     ContentRemoved = 14,
     InvalidUrl = 15,
     AccessDenied = 16,
-    DiskFull = 17
+    DiskFull = 17,
+    BrowserCookieReadFailure = 18
 }
 
 public sealed record YtDlpErrorContext(
@@ -31,7 +32,8 @@ public sealed record YtDlpErrorContext(
     string? StandardOutput = null,
     int? ExitCode = null,
     string? Operation = null,
-    bool IsCleanTikTokRequest = false);
+    bool IsCleanTikTokRequest = false,
+    bool HasActiveYouTubeSession = false);
 
 public sealed record YtDlpErrorClassification(
     YtDlpErrorKind Kind,
