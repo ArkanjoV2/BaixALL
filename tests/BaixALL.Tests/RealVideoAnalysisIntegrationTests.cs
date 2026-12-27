@@ -16,9 +16,9 @@ public class RealVideoAnalysisIntegrationTests
         var toolsDir = AppConstants.ToolsFolder;
         var ytDlpPath = Path.Combine(toolsDir, "yt-dlp", "yt-dlp.exe");
 
-        if (!File.Exists(ytDlpPath))
+        if (IsRunningInGitHubActions() || !File.Exists(ytDlpPath))
         {
-            return; // Executa apenas se ferramentas estiverem instaladas
+            return; // Executa localmente quando ferramentas estiverem instaladas (evita IP de datacenter e corrida com RealDependencyDownloadIntegrationTests no CI)
         }
 
         var depManager = new DependencyManager();
@@ -51,7 +51,7 @@ public class RealVideoAnalysisIntegrationTests
         var toolsDir = AppConstants.ToolsFolder;
         var ytDlpPath = Path.Combine(toolsDir, "yt-dlp", "yt-dlp.exe");
 
-        if (!File.Exists(ytDlpPath))
+        if (IsRunningInGitHubActions() || !File.Exists(ytDlpPath))
         {
             return;
         }
@@ -75,4 +75,7 @@ public class RealVideoAnalysisIntegrationTests
         var options = formatService.BuildFormatOptions(info);
         Assert.NotEmpty(options);
     }
+
+    private static bool IsRunningInGitHubActions() =>
+        string.Equals(Environment.GetEnvironmentVariable("GITHUB_ACTIONS"), "true", StringComparison.OrdinalIgnoreCase);
 }
