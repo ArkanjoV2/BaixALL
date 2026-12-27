@@ -5,8 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ArkanjoV2/BaixALL/releases/latest"><img src="https://img.shields.io/badge/Vers%C3%A3o_Publicada-1.4.0_Est%C3%A1vel-blue.svg" alt="Versão Estável Publicada"></a>
-  <img src="https://img.shields.io/badge/Pr%C3%B3xima_Vers%C3%A3o-1.5.0_(Em_Prepara%C3%A7%C3%A3o)-00b4d8.svg" alt="Versão 1.5.0 em Preparação">
+  <a href="https://github.com/ArkanjoV2/BaixALL/releases/latest"><img src="https://img.shields.io/badge/Vers%C3%A3o-1.5.0_Est%C3%A1vel-blue.svg" alt="Versão Estável"></a>
   <a href="https://github.com/ArkanjoV2/BaixALL/blob/main/LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-green.svg" alt="Licença"></a>
   <img src="https://img.shields.io/badge/Plataforma-Windows_10_%2F_11_(x64)-blue" alt="Plataforma">
   <img src="https://img.shields.io/badge/Tecnologia-.NET_10_%7C_WPF-purple" alt="Tecnologia">
@@ -14,19 +13,19 @@
 
 <p align="center">
   <a href="https://github.com/ArkanjoV2/BaixALL/releases/latest">
-    <img src="https://img.shields.io/badge/Baixar_Vers%C3%A3o_Est%C3%A1vel_Oficial_(Releases)-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar Versão Estável Oficial">
+    <img src="https://img.shields.io/badge/Baixar_Vers%C3%A3o_Est%C3%A1vel_Oficial_(v1.5.0)-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar Versão Estável Oficial">
   </a>
   <br>
-  <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-Setup-1.4.0.exe">
-    <em>Instalador Estável Atual (v1.4.0 Setup.exe)</em>
+  <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/BaixALL-Setup-1.5.0.exe">
+    <em>Instalador Oficial (Setup.exe)</em>
   </a>
   &nbsp; &bull; &nbsp;
-  <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-1.4.0-win-x64.zip">
-    <em>Versão Portátil Atual (v1.4.0 .ZIP)</em>
+  <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/BaixALL-1.5.0-win-x64.zip">
+    <em>Versão Portátil (.ZIP)</em>
   </a>
   &nbsp; &bull; &nbsp;
-  <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/checksums-1.4.0.txt">
-    <em>Hashes SHA-256 (v1.4.0)</em>
+  <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/checksums-1.5.0.txt">
+    <em>Hashes SHA-256</em>
   </a>
 </p>
 
@@ -60,9 +59,7 @@
 
 O **BaixALL** é um aplicativo desktop nativo desenvolvido em **C#** e **.NET 10** com interface gráfica moderna em **WPF** (padrão MVVM). Criado para oferecer um fluxo prático, transparente e unificado de arquivamento pessoal, ele integra os motores de código aberto **yt-dlp**, **FFmpeg** e **Deno** em um executável autônomo.
 
-A versão **1.5.0** (em preparação para lançamento) introduz o **Assistente Guiado de Sessão do YouTube (protegido por Windows DPAPI)** e ações de recuperação em 1 clique para bloqueios anti-bot do YouTube, aprimorando a base multiplataforma consolidada para **YouTube**, **Instagram**, **X/Twitter** e **TikTok**.
-
-> **Nota sobre as versões:** A versão publicada atualmente na página de [Releases do GitHub](https://github.com/ArkanjoV2/BaixALL/releases/latest) é a **1.4.0** (com suporte a YouTube, Instagram, X/Twitter e TikTok). O Assistente de Sessão do YouTube e as ações rápidas anti-bot integram a versão **1.5.0**, cujos pacotes estão em fase final de validação antes da publicação oficial.
+A versão estável **1.5.0** introduz o **Assistente Guiado de Sessão do YouTube (protegido por Windows DPAPI)** e ações de recuperação em 1 clique para bloqueios anti-bot do YouTube, consolidando o suporte multiplataforma para **YouTube**, **Instagram**, **X/Twitter** e **TikTok** com identificação automática de links, classificação rigorosa do estado de marca-d'água no TikTok, fila global integrada, controle de concorrência e histórico unificado.
 
 ---
 
@@ -128,28 +125,23 @@ Interface projetada com foco em clareza, ergonomia visual e feedback operacional
 
 Consulte o [Guia de Instalação](docs/GUIA_INSTALACAO.md) para o passo a passo completo.
 
-> ⚠️ **Aviso sobre a versão publicada atualmente:**  
-> Os pacotes da versão **1.5.0** (Assistente de Sessão do YouTube e recuperação anti-bot em 1 clique) estão em validação final antes da publicação. Enquanto a Release `v1.5.0` não for publicada na [página oficial de Releases](https://github.com/ArkanjoV2/BaixALL/releases/latest), os links diretos abaixo apontam para a versão estável publicada **1.4.0**.
-
-### Pacotes Publicados Atualmente — Versão Estável 1.4.0
-
-| Pacote | Link Direto (v1.4.0) | Descrição |
+| Pacote | Link Direto (v1.5.0) | Descrição |
 | :--- | :--- | :--- |
-| **Instalador Oficial (Setup)** | [Baixar BaixALL-Setup-1.4.0.exe](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-Setup-1.4.0.exe) | Assistente completo com atalhos e desinstalador (Recomendado) |
-| **Versão Portátil (.ZIP)** | [Baixar BaixALL-1.4.0-win-x64.zip](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-1.4.0-win-x64.zip) | Execução direta sem necessidade de instalação |
-| **Manifesto de Hashes** | [Baixar checksums-1.4.0.txt](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/checksums-1.4.0.txt) | Hashes criptográficos oficiais SHA-256 |
+| **Instalador Oficial (Setup)** | [Baixar BaixALL-Setup-1.5.0.exe](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/BaixALL-Setup-1.5.0.exe) | Assistente completo com atalhos e desinstalador (Recomendado) |
+| **Versão Portátil (.ZIP)** | [Baixar BaixALL-1.5.0-win-x64.zip](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/BaixALL-1.5.0-win-x64.zip) | Execução direta sem necessidade de instalação |
+| **Manifesto de Hashes** | [Baixar checksums-1.5.0.txt](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/checksums-1.5.0.txt) | Hashes criptográficos oficiais SHA-256 |
 
-### Tabela de Integridade Criptográfica (v1.4.0 — SHA-256)
+### Tabela de Integridade Criptográfica (v1.5.0 — SHA-256)
 
 | Arquivo | Tamanho Exato | Hash SHA-256 Oficial |
 | :--- | :---: | :--- |
-| `BaixALL-Setup-1.4.0.exe` | 45.904.840 bytes | `3ee7be401ba46d0a47793cf738b99c2fd1dc864658a48ebf9478c55d1752ac36` |
-| `BaixALL-1.4.0-win-x64.zip` | 63.459.198 bytes | `6be0502566550efb45948699ba76a44d59dc9e18471df3980128d8102072169a` |
-| `checksums-1.4.0.txt` | 182 bytes | `0f12d288b53778972b9c0ee41f5215cebb36a1349e0075c7f216238fbb3cdeb3` |
+| `BaixALL-Setup-1.5.0.exe` | 45.929.820 bytes | `54e45a46cc650090d41e1d0edf72f9319a68511a1c6b87d0a5583295aa005cb3` |
+| `BaixALL-1.5.0-win-x64.zip` | 63.493.505 bytes | `78b60e85a73947c9742698e20c60db7be74f8eb44bc4e750580b1f6ba9c7684f` |
+| `checksums-1.5.0.txt` | 182 bytes | `d5c42eaebc12af4228b3f05f2b7d37ab79f39e7df11e31f04194e8cc88f7b957` |
 
 > 🛡️ **Orientações de Segurança sobre o Windows SmartScreen:**  
 > Programas independentes de código aberto recém-lançados podem apresentar um aviso de reputação do Windows Defender SmartScreen (*"O Windows protegeu o seu computador"*).  
-> - **Recomendação:** Sempre confirme que você baixou o arquivo da [Release oficial v1.4.0](https://github.com/ArkanjoV2/BaixALL/releases/tag/v1.4.0) e compare o hash SHA-256 com os valores acima via PowerShell (`Get-FileHash <arquivo> -Algorithm SHA256`).  
+> - **Recomendação:** Sempre confirme que você baixou o arquivo da [Release oficial v1.5.0](https://github.com/ArkanjoV2/BaixALL/releases/tag/v1.5.0) e compare o hash SHA-256 com os valores acima via PowerShell (`Get-FileHash <arquivo> -Algorithm SHA256`).  
 > - Não desative defesas do sistema operacional. Consulte as orientações no [Guia de Instalação](docs/GUIA_INSTALACAO.md#4-avisos-de-reputação-do-windows-defender-smartscreen).
 
 ---
