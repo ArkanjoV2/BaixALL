@@ -135,8 +135,8 @@ public class PlatformServiceTests
     }
 
     [Fact]
-    public void AppConstants_AppVersion_MatchesExpectedRelease_1_4_0()
+    public void AppConstants_AppVersion_MatchesExpectedRelease_1_5_0()
     {
-        Assert.Equal("1.4.0", AppConstants.AppVersion);
+        Assert.Equal("1.5.0", AppConstants.AppVersion);
     }
 }

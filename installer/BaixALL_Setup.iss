@@ -3,7 +3,7 @@
 ; Aplicativo Self-Contained para Windows x64 (Nao exige .NET instalado)
 
 #define MyAppName "BaixALL"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.5.0"
 #define MyAppPublisher "BaixALL"
 #define MyAppURL "https://github.com/ArkanjoV2/BaixALL"
 #define MyAppExeName "BaixALL.exe"

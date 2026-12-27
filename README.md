@@ -5,7 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ArkanjoV2/BaixALL/releases/latest"><img src="https://img.shields.io/badge/Vers%C3%A3o-1.4.0_Est%C3%A1vel-blue.svg" alt="Versão Estável"></a>
+  <a href="https://github.com/ArkanjoV2/BaixALL/releases/latest"><img src="https://img.shields.io/badge/Vers%C3%A3o_Publicada-1.4.0_Est%C3%A1vel-blue.svg" alt="Versão Estável Publicada"></a>
+  <img src="https://img.shields.io/badge/Pr%C3%B3xima_Vers%C3%A3o-1.5.0_(Em_Prepara%C3%A7%C3%A3o)-00b4d8.svg" alt="Versão 1.5.0 em Preparação">
   <a href="https://github.com/ArkanjoV2/BaixALL/blob/main/LICENSE"><img src="https://img.shields.io/badge/Licen%C3%A7a-MIT-green.svg" alt="Licença"></a>
   <img src="https://img.shields.io/badge/Plataforma-Windows_10_%2F_11_(x64)-blue" alt="Plataforma">
   <img src="https://img.shields.io/badge/Tecnologia-.NET_10_%7C_WPF-purple" alt="Tecnologia">
@@ -13,19 +14,19 @@
 
 <p align="center">
   <a href="https://github.com/ArkanjoV2/BaixALL/releases/latest">
-    <img src="https://img.shields.io/badge/Baixar_Vers%C3%A3o_Est%C3%A1vel_Oficial_(v1.4.0)-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar Versão Estável Oficial">
+    <img src="https://img.shields.io/badge/Baixar_Vers%C3%A3o_Est%C3%A1vel_Oficial_(Releases)-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Baixar Versão Estável Oficial">
   </a>
   <br>
   <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-Setup-1.4.0.exe">
-    <em>Instalador Oficial (Setup.exe)</em>
+    <em>Instalador Estável Atual (v1.4.0 Setup.exe)</em>
   </a>
   &nbsp; &bull; &nbsp;
   <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-1.4.0-win-x64.zip">
-    <em>Versão Portátil (.ZIP)</em>
+    <em>Versão Portátil Atual (v1.4.0 .ZIP)</em>
   </a>
   &nbsp; &bull; &nbsp;
   <a href="https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/checksums-1.4.0.txt">
-    <em>Hashes SHA-256</em>
+    <em>Hashes SHA-256 (v1.4.0)</em>
   </a>
 </p>
 
@@ -48,6 +49,7 @@
   - [7. Playlists do YouTube e Downloads em Lote](#7-playlists-do-youtube-e-downloads-em-lote)
   - [8. Histórico e Gerenciamento de Arquivos](#8-histórico-e-gerenciamento-de-arquivos)
   - [9. Atualização das Ferramentas Auxiliares](#9-atualização-das-ferramentas-auxiliares)
+  - [10. Assistente de Sessão do YouTube e Recuperação Anti-Bot (Opcional)](#10-assistente-de-sessão-do-youtube-e-recuperação-anti-bot-opcional)
 - [Limitações Conhecidas](#-limitações-conhecidas)
 - [Como Relatar Problemas e Obter Suporte](#-como-relatar-problemas-e-obter-suporte)
 - [Licença e Créditos](#-licença-e-créditos)
@@ -58,7 +60,9 @@
 
 O **BaixALL** é um aplicativo desktop nativo desenvolvido em **C#** e **.NET 10** com interface gráfica moderna em **WPF** (padrão MVVM). Criado para oferecer um fluxo prático, transparente e unificado de arquivamento pessoal, ele integra os motores de código aberto **yt-dlp**, **FFmpeg** e **Deno** em um executável autônomo.
 
-A versão estável **1.4.0** adiciona suporte oficial ao **TikTok**, somando-se às plataformas **YouTube**, **Instagram** e **X/Twitter**. O aplicativo permite analisar e baixar vídeos públicos das quatro plataformas em uma interface única, com identificação automática de links, classificação rigorosa e transparente do estado de marca-d'água no TikTok, fila global integrada, controle de concorrência e histórico consolidado.
+A versão **1.5.0** (em preparação para lançamento) introduz o **Assistente Guiado de Sessão do YouTube (protegido por Windows DPAPI)** e ações de recuperação em 1 clique para bloqueios anti-bot do YouTube, aprimorando a base multiplataforma consolidada para **YouTube**, **Instagram**, **X/Twitter** e **TikTok**.
+
+> **Nota sobre as versões:** A versão publicada atualmente na página de [Releases do GitHub](https://github.com/ArkanjoV2/BaixALL/releases/latest) é a **1.4.0** (com suporte a YouTube, Instagram, X/Twitter e TikTok). O Assistente de Sessão do YouTube e as ações rápidas anti-bot integram a versão **1.5.0**, cujos pacotes estão em fase final de validação antes da publicação oficial.
 
 ---
 
@@ -93,6 +97,7 @@ Interface projetada com foco em clareza, ergonomia visual e feedback operacional
 - **Suporte Multiplataforma:** Baixe vídeos públicos do **YouTube**, **Instagram** (Reels, posts e carrosséis), **X/Twitter** (vídeos e GIFs animados) e **TikTok** (vídeos públicos por links canônicos e links curtos compartilhados).
 - **Identificação Automática de Plataforma:** Ao colar qualquer URL suportada, o BaixALL identifica a plataforma e aplica badges coloridos (`YouTube`, `Instagram`, `X / Twitter`, `TikTok`) na análise, na fila e no histórico.
 - **Verificação Transparente de Marca-d'Água no TikTok:** Classifica individualmente cada fluxo do TikTok em três estados (`NoWatermark`, `Unknown` e `Watermarked`), priorizando fontes limpas de reprodução verificadas e impedindo qualquer fallback silencioso para formatos não verificados ou com marca-d'água.
+- **Assistente de Sessão do YouTube (Opcional, Criptografia DPAPI):** Desligado por padrão; quando o YouTube exigir verificação anti-bot, permite colar sua sessão em 1 clique (com filtragem automática apenas para `youtube.com`/`google.com`, criptografia local DPAPI e arquivos temporários efêmeros) ou ativar via perfil local do Firefox, sem nunca enviar cookies para outras plataformas.
 - **Carrosséis e Coleções Granulares:** Em publicações com múltiplas mídias (Instagram) ou playlists (YouTube), escolha exatamente quais vídeos deseja baixar por meio de caixas de seleção, com botões para **Selecionar Todos**, **Desmarcar Todos** e **Inverter Seleção**.
 - **Mesclagem Automática com FFmpeg:** Combina automaticamente as melhores faixas de vídeo e áudio em containers universais (**MP4** ou **MKV**).
 - **Modo Somente Áudio:** Extraia o áudio original (M4A/AAC ou Opus) ou realize a conversão direta para **MP3** (320 kbps estéreo).
@@ -122,6 +127,11 @@ Interface projetada com foco em clareza, ergonomia visual e feedback operacional
 ## 🚀 Instalação e Download Oficial
 
 Consulte o [Guia de Instalação](docs/GUIA_INSTALACAO.md) para o passo a passo completo.
+
+> ⚠️ **Aviso sobre a versão publicada atualmente:**  
+> Os pacotes da versão **1.5.0** (Assistente de Sessão do YouTube e recuperação anti-bot em 1 clique) estão em validação final antes da publicação. Enquanto a Release `v1.5.0` não for publicada na [página oficial de Releases](https://github.com/ArkanjoV2/BaixALL/releases/latest), os links diretos abaixo apontam para a versão estável publicada **1.4.0**.
+
+### Pacotes Publicados Atualmente — Versão Estável 1.4.0
 
 | Pacote | Link Direto (v1.4.0) | Descrição |
 | :--- | :--- | :--- |
@@ -200,7 +210,14 @@ Consulte o [Guia de Instalação](docs/GUIA_INSTALACAO.md) para o passo a passo 
 ### 9. Atualização das Ferramentas Auxiliares
 As plataformas frequentemente ajustam seus mecanismos de entrega de vídeo.
 - Na aba **Ferramentas**, visualize o status e a versão de cada componente.
-- Clique em **"Verificar Atualizações"** para atualizar `yt-dlp`, `FFmpeg` ou `Deno` de forma atômica e segura.
+- Clique em **"Verificar Atualizações"** para atualizar `yt-dlp`, `FFmpeg` ou `Deno` de forma atômica e segura, ou habilite a atualização automática do `yt-dlp` na inicialização em **Configurações**.
+
+### 10. Assistente de Sessão do YouTube e Recuperação Anti-Bot (Opcional)
+Por padrão, o BaixALL opera **100% sem login e sem envio de cookies**. Caso o YouTube exija a verificação *"Sign in to confirm you're not a bot"* para sua conexão:
+1. No próprio card da fila (ou em **Configurações > Sessão do YouTube**), clique em **"Conectar Sessão do YouTube"** (ou atualize o `yt-dlp` em 1 clique).
+2. **Opção 1 (Chrome, Edge, Brave, Opera ou Firefox):** Em uma janela anônima, faça login no YouTube (de preferência com conta secundária), acesse `youtube.com/robots.txt`, copie os cookies com uma extensão local (ex.: *Get cookies.txt LOCALLY*), feche a janela anônima e clique em **"Colar Sessão Copiada (1 clique)"** (ou importe um arquivo `cookies.txt`).
+3. **Opção 2 (Firefox em 1 clique):** Caso utilize o Mozilla Firefox no Windows, clique em **"Ativar via Firefox"** sem precisar de extensão.
+4. Clique em **"↻ Tentar Novamente"** no item da fila para concluir o download imediatamente. A qualquer momento, clique em **"Desconectar e Apagar Sessão"** para remover os dados criptografados do disco.
 
 ---
 
