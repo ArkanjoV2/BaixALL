@@ -1,6 +1,6 @@
 # Guia de Instalação e Uso do BaixALL
 
-Este guia foi elaborado para orientar usuários no download, verificação, instalação e operação do **BaixALL** (incluindo as novidades da versão **1.5.0** em preparação e os pacotes publicados da versão estável **1.4.0**) no Windows 10 e Windows 11 com segurança, conformidade e transparência.
+Este guia foi elaborado para orientar usuários no download, verificação, instalação e operação do **BaixALL 1.5.0** no Windows 10 e Windows 11 com segurança, conformidade e transparência.
 
 ---
 
@@ -39,39 +39,36 @@ Este guia foi elaborado para orientar usuários no download, verificação, inst
 
 ## 2. Baixar o Aplicativo Oficial
 
-Obtenha sempre os arquivos exclusivamente a partir da [página oficial de Releases no GitHub](https://github.com/ArkanjoV2/BaixALL/releases/latest).
-
-> ⚠️ **Nota sobre as versões 1.5.0 e 1.4.0:**  
-> A versão **1.5.0** (Assistente de Sessão do YouTube com DPAPI e recuperação anti-bot em 1 clique) encontra-se em validação final antes da publicação. Enquanto a Release `v1.5.0` ainda não estiver publicada no GitHub Releases, os links diretos abaixo referem-se à última versão estável publicada (**1.4.0**):
+Obtenha sempre os arquivos exclusivamente a partir da [página oficial de Releases no GitHub](https://github.com/ArkanjoV2/BaixALL/releases/latest):
 
 - **Instalador Oficial (Recomendado):**  
-  [Baixar BaixALL-Setup-1.4.0.exe](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-Setup-1.4.0.exe)  
+  [Baixar BaixALL-Setup-1.5.0.exe](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/BaixALL-Setup-1.5.0.exe)  
   *Assistente de instalação completo que cria atalhos no Menu Iniciar e na Área de Trabalho e registra desinstalador seguro no painel do Windows.*
 
 - **Pacote Portátil (.ZIP):**  
-  [Baixar BaixALL-1.4.0-win-x64.zip](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-1.4.0-win-x64.zip)  
+  [Baixar BaixALL-1.5.0-win-x64.zip](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/BaixALL-1.5.0-win-x64.zip)  
   *Não requer instalação no sistema. Basta descompactar o arquivo `.zip` e executar diretamente o arquivo `BaixALL.exe`.*
 
 - **Manifesto de Hashes (Verificação de Integridade):**  
-  [Baixar checksums-1.4.0.txt](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/checksums-1.4.0.txt)
+  [Baixar checksums-1.5.0.txt](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/checksums-1.5.0.txt)
 
 ---
 
 ## 3. Verificação de Integridade e Hashes SHA-256
 
-Antes de abrir qualquer executável baixado da internet, é uma boa prática de segurança verificar sua integridade criptográfica contra o manifesto oficial da versão **1.4.0**.
+Antes de abrir qualquer executável baixado da internet, é uma boa prática de segurança verificar sua integridade criptográfica contra o manifesto oficial da versão **1.5.0**.
 
-1. Baixe o arquivo oficial [checksums-1.4.0.txt](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/checksums-1.4.0.txt).
+1. Baixe o arquivo oficial [checksums-1.5.0.txt](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.5.0/checksums-1.5.0.txt).
 2. Abra o **PowerShell** na pasta onde o arquivo foi baixado e execute:
    ```powershell
-   Get-FileHash BaixALL-Setup-1.4.0.exe -Algorithm SHA256
+   Get-FileHash BaixALL-Setup-1.5.0.exe -Algorithm SHA256
    ```
-   *(Ou substitua por `BaixALL-1.4.0-win-x64.zip` caso tenha baixado o pacote portátil).*
-3. Compare o valor retornado com os hashes oficiais da versão **1.4.0**:
+   *(Ou substitua por `BaixALL-1.5.0-win-x64.zip` caso tenha baixado o pacote portátil).*
+3. Compare o valor retornado com os hashes oficiais da versão **1.5.0**:
    ```text
-   3ee7be401ba46d0a47793cf738b99c2fd1dc864658a48ebf9478c55d1752ac36  BaixALL-Setup-1.4.0.exe
-   6be0502566550efb45948699ba76a44d59dc9e18471df3980128d8102072169a  BaixALL-1.4.0-win-x64.zip
-   0f12d288b53778972b9c0ee41f5215cebb36a1349e0075c7f216238fbb3cdeb3  checksums-1.4.0.txt
+   54e45a46cc650090d41e1d0edf72f9319a68511a1c6b87d0a5583295aa005cb3  BaixALL-Setup-1.5.0.exe
+   78b60e85a73947c9742698e20c60db7be74f8eb44bc4e750580b1f6ba9c7684f  BaixALL-1.5.0-win-x64.zip
+   d5c42eaebc12af4228b3f05f2b7d37ab79f39e7df11e31f04194e8cc88f7b957  checksums-1.5.0.txt
    ```
 4. Se o hash calculado for idêntico ao publicado na Release oficial, o arquivo está íntegro e não sofreu alterações durante a transferência.
 
@@ -87,8 +84,8 @@ Ao executar um executável novo no seu sistema, o **Windows Defender SmartScreen
 - Softwares de código aberto independentes recém-lançados ainda não acumularam histórico estatístico nos servidores da Microsoft, acionando o alerta preventivo.
 
 ### Recomendações de segurança:
-1. **Confirme a procedência:** Certifique-se de que o arquivo foi obtido exclusivamente a partir do repositório oficial: `https://github.com/ArkanjoV2/BaixALL/releases/tag/v1.4.0`.
-2. **Confira o hash SHA-256:** Valide o arquivo contra o manifesto `checksums-1.4.0.txt` oficial anexado à Release.
+1. **Confirme a procedência:** Certifique-se de que o arquivo foi obtido exclusivamente a partir do repositório oficial: `https://github.com/ArkanjoV2/BaixALL/releases/tag/v1.5.0`.
+2. **Confira o hash SHA-256:** Valide o arquivo contra o manifesto `checksums-1.5.0.txt` oficial anexado à Release.
 3. **Não execute o arquivo se tiver dúvidas:** Caso não tenha certeza da integridade do arquivo, não confirme a execução.
 4. **Nunca desabilite proteções:** Não desative o Windows Defender, o SmartScreen ou o antivírus do seu sistema operacional.
 5. Se você conferiu a origem oficial e o hash SHA-256 e deseja prosseguir com a instalação, clique em **"Mais informações"** na janela do alerta e selecione **"Executar assim mesmo"**.
@@ -97,14 +94,14 @@ Ao executar um executável novo no seu sistema, o **Windows Defender SmartScreen
 
 ## 5. Executar o Instalador ou Usar a Versão Portátil
 
-### Com o Instalador (`BaixALL-Setup-1.4.0.exe`):
-1. Dê um duplo clique em `BaixALL-Setup-1.4.0.exe`.
+### Com o Instalador (`BaixALL-Setup-1.5.0.exe`):
+1. Dê um duplo clique em `BaixALL-Setup-1.5.0.exe`.
 2. O assistente de instalação abrirá em Português do Brasil.
 3. Escolha se deseja criar atalhos na Área de Trabalho e no Menu Iniciar.
 4. O programa é instalado no perfil do usuário em `%LOCALAPPDATA%\Programs\BaixALL`, dispensando privilégios administrativos.
 5. Ao finalizar, clique em **Concluir** para abrir o aplicativo.
 
-### Com a Versão Portátil (`BaixALL-1.4.0-win-x64.zip`):
+### Com a Versão Portátil (`BaixALL-1.5.0-win-x64.zip`):
 1. Clique com o botão direito no arquivo `.zip` e selecione **"Extrair Tudo..."**.
 2. Abra a pasta resultante e dê um duplo clique no arquivo `BaixALL.exe`.
 
