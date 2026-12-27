@@ -56,7 +56,15 @@ public partial class DownloadItemViewModel : ObservableObject
     private bool _isCompleted;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsYouTubeAntiBotError))]
     private bool _isFailed;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsYouTubeAntiBotError))]
+    private YtDlpErrorKind _errorKind;
+
+    public bool IsYouTubeAntiBotError =>
+        IsFailed && (ErrorKind == YtDlpErrorKind.YouTubeAntiBot || ErrorKind == YtDlpErrorKind.BrowserCookieReadFailure);
 
     [ObservableProperty]
     private bool _isCanceled;
@@ -128,6 +136,7 @@ public partial class DownloadItemViewModel : ObservableObject
 
     public void MarkCompleted(string finalFilePath)
     {
+        ErrorKind = YtDlpErrorKind.Unknown;
         DestinationPath = finalFilePath;
         if (!string.IsNullOrWhiteSpace(finalFilePath))
         {
@@ -156,8 +165,9 @@ public partial class DownloadItemViewModel : ObservableObject
         UpdateStateBooleans();
     }
 
-    public void MarkError(string errorMessage)
+    public void MarkError(string errorMessage, YtDlpErrorKind errorKind = YtDlpErrorKind.Unknown)
     {
+        ErrorKind = errorKind;
         Status = DownloadStatus.Error;
         StatusMessage = errorMessage;
         SpeedText = "--";

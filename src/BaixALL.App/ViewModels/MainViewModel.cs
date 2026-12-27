@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -21,6 +22,8 @@ public partial class MainViewModel : ObservableObject
     private readonly IDownloadService _downloadService;
     private readonly ISettingsService _settingsService;
     private readonly IDependencyManager _dependencyManager;
+    private readonly IUpdateService _updateService;
+    private readonly IYouTubeSessionService _youTubeSessionService;
     private readonly IDispatcherService? _dispatcher;
     private readonly ILoggerService? _logger;
     private readonly IPlatformService _platformService;
@@ -167,6 +170,45 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _canRetryAnalysis;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBannerQuickUpdateButton))]
+    private bool _isYtDlpUpdateAvailable;
+
+    [ObservableProperty]
+    private string _latestYtDlpVersion = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBannerQuickUpdateButton))]
+    private bool _isUpdatingYtDlpQuick;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBannerQuickUpdateButton))]
+    private bool _isYouTubeAntiBotContext;
+
+    public bool ShowBannerQuickUpdateButton =>
+        (IsYtDlpUpdateAvailable || IsYouTubeAntiBotContext) && !IsUpdatingYtDlpQuick;
+
+    [ObservableProperty]
+    private bool _isYouTubeSessionAssistantVisible;
+
+    [ObservableProperty]
+    private bool _hasActiveYouTubeSession;
+
+    [ObservableProperty]
+    private string _youTubeSessionStatusSummary = "Desconectada — Modo público padrão (nenhum cookie é enviado)";
+
+    [ObservableProperty]
+    private bool _isFirefoxDetected;
+
+    [ObservableProperty]
+    private string _sessionAssistantFeedback = string.Empty;
+
+    [ObservableProperty]
+    private string _sessionAssistantFeedbackType = "Info";
+
+    [ObservableProperty]
+    private bool _hasSessionAssistantFeedback;
+
     public bool CanAnalyze => DependenciesReady && !IsAnalyzing;
     public bool ShowSetupPrompt => !DependenciesReady;
 
@@ -192,19 +234,25 @@ public partial class MainViewModel : ObservableObject
         IDispatcherService? dispatcher = null,
         ILoggerService? logger = null,
         IPlatformService? platformService = null,
-        IMediaAnalysisService? mediaAnalysisService = null)
+        IMediaAnalysisService? mediaAnalysisService = null,
+        IYouTubeSessionService? youTubeSessionService = null)
     {
         _youtubeService = youtubeService;
         _formatSelectionService = formatSelectionService;
         _downloadService = downloadService;
         _settingsService = settingsService;
         _dependencyManager = dependencyManager;
+        _updateService = updateService;
+        _youTubeSessionService = youTubeSessionService ?? new YouTubeSessionService(_settingsService, logger);
         _dispatcher = dispatcher;
         _logger = logger;
         _platformService = platformService ?? new PlatformService();
         _mediaAnalysisService = mediaAnalysisService ?? (_youtubeService as IMediaAnalysisService);
 
-        SettingsVm = new SettingsViewModel(_settingsService, _dependencyManager, updateService, _downloadService, _logger);
+        SettingsVm = new SettingsViewModel(_settingsService, _dependencyManager, updateService, _downloadService, _logger, _youTubeSessionService);
+        SettingsVm.OpenSessionAssistantRequested += (_, _) => OpenYouTubeSessionAssistant();
+        _youTubeSessionService.SessionChanged += (_, _) => RefreshSessionAssistantState();
+        RefreshSessionAssistantState();
         HistoryVm = new HistoryViewModel(historyService, dispatcher, _logger);
         DependenciesVm = new DependenciesViewModel(_dependencyManager, updateService, _downloadService, _logger);
 
@@ -288,6 +336,41 @@ public partial class MainViewModel : ObservableObject
             {
                 TryAutoPasteFromClipboard();
             }
+
+            if (_settingsService.Settings.AutoCheckUpdates)
+            {
+                _ = RunSilentStartupUpdateCheckAsync();
+            }
+        }
+    }
+
+    public async Task RunSilentStartupUpdateCheckAsync()
+    {
+        try
+        {
+            var ytCheck = await _updateService.CheckYtDlpUpdateAsync();
+            if (!ytCheck.HasUpdate)
+            {
+                return;
+            }
+
+            IsYtDlpUpdateAvailable = true;
+            LatestYtDlpVersion = ytCheck.LatestVersion;
+
+            if (_settingsService.Settings.AutoUpdateYtDlpOnStartup && !_downloadService.HasActiveDownloads)
+            {
+                await QuickUpdateYtDlpAsync();
+            }
+            else if (!HasStatusNotification)
+            {
+                ShowNotification(
+                    $"Nova versão do yt-dlp disponível ({ytCheck.LatestVersion}). Manter atualizado evita bloqueios e falhas de extração no YouTube.",
+                    "Info");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.Warning($"Verificação silenciosa de atualização do yt-dlp falhou: {ex.Message}");
         }
     }
 
@@ -472,6 +555,12 @@ public partial class MainViewModel : ObservableObject
             };
 
             ShowNotification(friendlyMessage, "Error");
+            if (ex is YtDlpErrorException ytErr &&
+                (ytErr.Classification.Kind == YtDlpErrorKind.YouTubeAntiBot ||
+                 ytErr.Classification.Kind == YtDlpErrorKind.BrowserCookieReadFailure))
+            {
+                IsYouTubeAntiBotContext = true;
+            }
             HasVideoInfo = false;
         }
         finally
@@ -552,6 +641,12 @@ public partial class MainViewModel : ObservableObject
             };
 
             ShowNotification(friendlyMessage, "Error");
+            if (ex is YtDlpErrorException ytPlaylistErr &&
+                (ytPlaylistErr.Classification.Kind == YtDlpErrorKind.YouTubeAntiBot ||
+                 ytPlaylistErr.Classification.Kind == YtDlpErrorKind.BrowserCookieReadFailure))
+            {
+                IsYouTubeAntiBotContext = true;
+            }
             HasPlaylistInfo = false;
         }
         finally
@@ -960,6 +1055,232 @@ public partial class MainViewModel : ObservableObject
         _ = DependenciesVm.CheckAsync();
     }
 
+    public void RefreshSessionAssistantState()
+    {
+        HasActiveYouTubeSession = _youTubeSessionService.HasActiveSession;
+        YouTubeSessionStatusSummary = _youTubeSessionService.GetStatusSummary();
+        IsFirefoxDetected = _youTubeSessionService.IsFirefoxDetected();
+        SettingsVm?.RefreshYouTubeSessionState();
+    }
+
+    [RelayCommand]
+    public async Task QuickUpdateYtDlpAsync()
+    {
+        if (IsUpdatingYtDlpQuick) return;
+
+        if (_downloadService.HasActiveDownloads)
+        {
+            ShowNotification("Aguarde ou cancele os downloads em andamento antes de atualizar o yt-dlp.", "Warning");
+            return;
+        }
+
+        IsUpdatingYtDlpQuick = true;
+        ShowNotification("Atualizando yt-dlp para a versão mais recente...", "Info");
+
+        try
+        {
+            var success = await _updateService.UpdateToolAsync("yt-dlp");
+            await DependenciesVm.CheckAsync();
+            SettingsVm.LoadFromSettings();
+
+            if (success)
+            {
+                IsYtDlpUpdateAvailable = false;
+                IsYouTubeAntiBotContext = false;
+                ShowNotification("yt-dlp atualizado com sucesso! Tente analisar ou baixar novamente.", "Success");
+            }
+            else
+            {
+                ShowNotification("Não foi possível atualizar o yt-dlp no momento. Tente novamente na aba Ferramentas.", "Error");
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowNotification($"Erro ao atualizar yt-dlp: {ex.Message}", "Error");
+        }
+        finally
+        {
+            IsUpdatingYtDlpQuick = false;
+        }
+    }
+
+    [RelayCommand]
+    public void OpenYouTubeSessionAssistant()
+    {
+        RefreshSessionAssistantState();
+        HasSessionAssistantFeedback = false;
+        SessionAssistantFeedback = string.Empty;
+        IsYouTubeSessionAssistantVisible = true;
+    }
+
+    [RelayCommand]
+    public void CloseYouTubeSessionAssistant()
+    {
+        IsYouTubeSessionAssistantVisible = false;
+    }
+
+    [RelayCommand]
+    public void OpenYouTubeRobotsInBrowser()
+    {
+        TryOpenSafeHttpUrl("https://www.youtube.com/robots.txt");
+    }
+
+    [RelayCommand]
+    public void OpenUrlInBrowser(string? targetUrl = null)
+    {
+        var candidate = !string.IsNullOrWhiteSpace(targetUrl)
+            ? targetUrl
+            : (!string.IsNullOrWhiteSpace(VideoInfo?.OriginalUrl) ? VideoInfo.OriginalUrl : UrlInput);
+
+        if (!TryOpenSafeHttpUrl(candidate))
+        {
+            ShowNotification("Nenhuma URL HTTP/HTTPS válida disponível para abrir no navegador.", "Warning");
+        }
+    }
+
+    public static bool TryValidateSafeHttpUri(string? rawUrl, out Uri? safeUri)
+    {
+        safeUri = null;
+        if (string.IsNullOrWhiteSpace(rawUrl))
+        {
+            return false;
+        }
+
+        if (Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out var parsed) &&
+            (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps))
+        {
+            safeUri = parsed;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool TryOpenSafeHttpUrl(string? rawUrl)
+    {
+        if (!TryValidateSafeHttpUri(rawUrl, out var safeUri) || safeUri == null)
+        {
+            return false;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = safeUri.AbsoluteUri,
+                UseShellExecute = true
+            });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger?.Warning($"Falha ao abrir URL no navegador padrão: {ex.Message}");
+            return false;
+        }
+    }
+
+    [RelayCommand]
+    public void PasteYouTubeSessionFromClipboard()
+    {
+        string? clipboardText = null;
+        try
+        {
+            if (Clipboard.ContainsText())
+            {
+                clipboardText = Clipboard.GetText();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger?.Warning($"Falha ao ler área de transferência no Assistente de Sessão: {ex.Message}");
+            SetAssistantFeedback("Não foi possível acessar a área de transferência do Windows.", "Error");
+            return;
+        }
+
+        var result = ImportYouTubeCookiesTextInternal(clipboardText);
+        if (result.Success)
+        {
+            try
+            {
+                Clipboard.Clear();
+            }
+            catch { }
+        }
+    }
+
+    public YouTubeSessionImportResult ImportYouTubeCookiesTextInternal(string? rawText)
+    {
+        var result = _youTubeSessionService.ImportNetscapeCookiesText(rawText);
+        RefreshSessionAssistantState();
+
+        var feedbackType = !result.Success
+            ? "Error"
+            : (result.HasAuthCookies ? "Success" : "Warning");
+
+        SetAssistantFeedback(result.Message, feedbackType);
+        return result;
+    }
+
+    [RelayCommand]
+    private void ImportYouTubeCookiesFile()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Selecionar arquivo cookies.txt (Formato Netscape)",
+            Filter = "Arquivos de Cookies (*.txt)|*.txt|Todos os arquivos (*.*)|*.*",
+            CheckFileExists = true
+        };
+
+        if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.FileName))
+        {
+            var result = _youTubeSessionService.ImportCookiesFromFile(dialog.FileName);
+            RefreshSessionAssistantState();
+
+            var feedbackType = !result.Success
+                ? "Error"
+                : (result.HasAuthCookies ? "Success" : "Warning");
+
+            SetAssistantFeedback(result.Message, feedbackType);
+        }
+    }
+
+    [RelayCommand]
+    public void EnableFirefoxYouTubeSession()
+    {
+        var ok = _youTubeSessionService.EnableFirefoxSession(out var msg);
+        RefreshSessionAssistantState();
+        SetAssistantFeedback(msg, ok ? "Success" : "Warning");
+    }
+
+    [RelayCommand]
+    public void DisconnectYouTubeSession()
+    {
+        _youTubeSessionService.ClearSession();
+        RefreshSessionAssistantState();
+        SetAssistantFeedback("Sessão desconectada e removida com segurança deste computador.", "Info");
+    }
+
+    [RelayCommand]
+    public void RetryQueueItem(DownloadItemViewModel? item)
+    {
+        if (item == null || item.IsActive)
+        {
+            return;
+        }
+
+        var requestCopy = item.Request;
+        var thumbCopy = item.ThumbnailUrl;
+        _downloadService.RemoveDownload(item.Id);
+        _downloadService.EnqueueDownload(requestCopy, thumbCopy);
+    }
+
+    private void SetAssistantFeedback(string message, string type)
+    {
+        SessionAssistantFeedback = message;
+        SessionAssistantFeedbackType = type;
+        HasSessionAssistantFeedback = !string.IsNullOrWhiteSpace(message);
+    }
+
     public void ShowNotification(string message, string type = "Info")
     {
         StatusNotification = message;
@@ -973,5 +1294,6 @@ public partial class MainViewModel : ObservableObject
         HasStatusNotification = false;
         StatusNotification = string.Empty;
         CanRetryAnalysis = false;
+        IsYouTubeAntiBotContext = false;
     }
 }

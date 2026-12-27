@@ -46,7 +46,8 @@ public partial class App : Application
             var settingsService = new SettingsService(_logger);
             var historyService = new HistoryService(_logger);
             var dependencyManager = new DependencyManager(_logger);
-            var ytDlpService = new YtDlpService(dependencyManager, _logger);
+            var youTubeSessionService = new YouTubeSessionService(settingsService, _logger);
+            var ytDlpService = new YtDlpService(dependencyManager, _logger, youTubeSessionService);
             var platformService = new PlatformService();
             var formatSelectionService = new FormatSelectionService(platformService);
             var mediaAnalysisService = new MediaAnalysisService(ytDlpService, formatSelectionService, platformService, _logger);
@@ -65,7 +66,8 @@ public partial class App : Application
                 dispatcherService,
                 _logger,
                 platformService,
-                mediaAnalysisService);
+                mediaAnalysisService,
+                youTubeSessionService);
 
             var mainWindow = new MainWindow(mainViewModel);
             MainWindow = mainWindow;

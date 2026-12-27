@@ -70,11 +70,36 @@
                 </Grid>
             </Border>
 
+            <!-- Seção 2b: Sessão Opcional do YouTube (Verificação Anti-Bot) -->
+            <TextBlock Text="Sessão do YouTube (Opcional)" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock Text="Utilize apenas quando o YouTube exigir verificação ('Sign in to confirm you're not a bot'). Por padrão, o BaixALL opera 100% sem login e nunca envia cookies para outras plataformas."
+                               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                    <Border Background="{DynamicResource SurfaceHoverBrush}" Padding="12,10" Margin="0,0,0,14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Estado atual: " FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="{Binding YouTubeSessionStatusText}" FontSize="13" Foreground="{DynamicResource BrandAccentBrush}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="Abrir Assistente de Sessão do YouTube"
+                                Command="{Binding OpenYouTubeSessionAssistantCommand}" Margin="0,0,10,0" />
+
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Desconectar e Apagar Sessão"
+                                Command="{Binding DisconnectYouTubeSessionCommand}"
+                                Visibility="{Binding HasActiveYouTubeSession, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Seção 3: Ferramentas e Atualizações -->
             <TextBlock Text="Ferramentas e Manutenção" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
             <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,24">
                 <StackPanel>
-                    <Grid Margin="0,0,0,16">
+                    <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -87,6 +112,14 @@
                         <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Content="Verificar Atualizações"
                                 Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
                     </Grid>
+
+                    <CheckBox Content="Verificar atualizações do yt-dlp automaticamente ao abrir o BaixALL"
+                              IsChecked="{Binding AutoCheckUpdates, Mode=TwoWay}"
+                              Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" Margin="0,0,0,8" />
+
+                    <CheckBox Content="Atualizar o yt-dlp automaticamente ao iniciar quando houver versão nova"
+                              IsChecked="{Binding AutoUpdateYtDlpOnStartup, Mode=TwoWay}"
+                              Foreground="{DynamicResource TextPrimaryBrush}" FontSize="13" Margin="0,0,0,16" />
 
                     <Separator Background="{DynamicResource SurfaceBorderBrush}" Margin="0,0,0,16" />
 
