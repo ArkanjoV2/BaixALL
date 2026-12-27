@@ -7,6 +7,33 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ---
 
+## [1.5.0] - 2026-12-26
+
+### Assistente Guiado de Sessão do YouTube (DPAPI), Recuperação Anti-Bot em 1 Clique e Classificador Contextual de Erros
+
+Adiciona fluxo opcional e criptografado de sessão legítima do usuário para quando o YouTube exigir verificação anti-bot (`Sign in to confirm you're not a bot`), ações de recuperação em 1 clique diretamente na fila e um classificador centralizado de erros sensível à plataforma:
+
+### ✨ Funcionalidades Adicionadas
+- **Assistente Guiado de Sessão do YouTube (Opcional e Desligado por Padrão):**
+  - Acessível em *Configurações > Sessão do YouTube (Opcional)* ou diretamente pelos botões rápidos exibidos quando ocorre bloqueio anti-bot.
+  - **Colagem em 1 clique (`Colar Sessão Copiada`) e Importação de `cookies.txt`:** Compatível com Chrome, Edge, Brave, Opera e Firefox, com limpeza automática da área de transferência após a importação e botão auxiliar para `youtube.com/robots.txt`.
+  - **Modo Firefox em 1 clique (sem extensão):** Permite ativar `--cookies-from-browser firefox` quando um perfil local do Firefox é detectado no Windows.
+  - **Desconexão Imediata:** Botão *Desconectar e Apagar Sessão* que sobrescreve com zeros e remove os dados criptografados do disco.
+- **Recuperação Rápida Anti-Bot (Camada 1):**
+  - Verificação silenciosa de atualizações do `yt-dlp` na inicialização, com nova opção configurável para atualizar o `yt-dlp` automaticamente ao abrir o aplicativo (respeitando downloads ativos).
+  - Barra de ações rápidas integrada aos cards da fila e ao banner global quando ocorre `YouTubeAntiBot` ou falha de leitura de cookies: **Conectar Sessão do YouTube**, **Atualizar yt-dlp**, **Abrir Vídeo no Navegador** e **↻ Tentar Novamente** (reenfileiramento imediato em 1 clique).
+
+### 🐛 Correções e Blindagem de Segurança
+- **Classificador Contextual de Erros (`YtDlpErrorClassifier`):**
+  - Corrige o falso positivo que exibia mensagem de *Stories do Instagram* quando o YouTube retornava `Use --cookies-from-browser`. A mensagem de Stories agora exige simultaneamente plataforma Instagram, evidência explícita de Story (`/stories/` ou `[instagram:story]`) e erro compatível com autenticação.
+  - Normaliza variantes de apóstrofo (`'`, `U+2018`, `U+2019`, ausente e caractere de substituição `U+FFFD` gerado por bytes CP1252 `0x92` no Windows) e combina `StandardError` + `StandardOutput` em análise de vídeo, playlists e downloads de vídeo e áudio, além de passar `--encoding utf-8` ao `yt-dlp`.
+- **Proteção Criptográfica DPAPI e Isolamento de Escopo:**
+  - Filtra estritamente linhas Netscape (preservando `#HttpOnly_`) apenas para `youtube.com`, `google.com`, `googlevideo.com` e `youtu.be`, descartando cookies de quaisquer outros sites.
+  - Armazena a sessão criptografada localmente via **Windows DPAPI (`CurrentUser`)**, gera arquivos temporários efêmeros sobrescritos com zeros e excluídos no `Dispose()`, sanitiza caminhos nos logs e **jamais** envia cookies para Instagram, X/Twitter ou TikTok.
+- **Suíte de Testes Expandida:** Adicionados 39 novos testes determinísticos (incluindo captura real de byte CP1252 `0x92` no `ProcessRunner` e validação direta do arquivo Netscape efêmero no `yt-dlp.exe`), totalizando **346 testes automatizados** 100% aprovados.
+
+---
+
 ## [1.4.0] - 2026-11-13
 
 ### Integração de Suporte ao TikTok com Verificação de Marca-d'Água

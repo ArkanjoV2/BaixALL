@@ -1,6 +1,6 @@
 # Guia de Instalação e Uso do BaixALL
 
-Este guia foi elaborado para orientar usuários no download, verificação, instalação e operação do **BaixALL 1.4.0** no Windows 10 e Windows 11 com segurança, conformidade e transparência.
+Este guia foi elaborado para orientar usuários no download, verificação, instalação e operação do **BaixALL** (incluindo as novidades da versão **1.5.0** em preparação e os pacotes publicados da versão estável **1.4.0**) no Windows 10 e Windows 11 com segurança, conformidade e transparência.
 
 ---
 
@@ -21,6 +21,7 @@ Este guia foi elaborado para orientar usuários no download, verificação, inst
 14. [Onde os Arquivos São Salvos e Como Alterar](#14-onde-os-arquivos-são-salvos-e-como-alterar)
 15. [Fechamento do Aplicativo e Gerenciamento da Fila](#15-fechamento-do-aplicativo-e-gerenciamento-da-fila)
 16. [Como Desinstalar com Preservação dos seus Arquivos](#16-como-desinstalar-com-preservação-dos-seus-arquivos)
+17. [Sessão Opcional do YouTube e Recuperação Anti-Bot (v1.5.0)](#17-sessão-opcional-do-youtube-e-recuperação-anti-bot-v150)
 
 ---
 
@@ -38,7 +39,10 @@ Este guia foi elaborado para orientar usuários no download, verificação, inst
 
 ## 2. Baixar o Aplicativo Oficial
 
-Obtenha sempre os arquivos exclusivamente a partir da [página oficial de Releases no GitHub](https://github.com/ArkanjoV2/BaixALL/releases/latest):
+Obtenha sempre os arquivos exclusivamente a partir da [página oficial de Releases no GitHub](https://github.com/ArkanjoV2/BaixALL/releases/latest).
+
+> ⚠️ **Nota sobre as versões 1.5.0 e 1.4.0:**  
+> A versão **1.5.0** (Assistente de Sessão do YouTube com DPAPI e recuperação anti-bot em 1 clique) encontra-se em validação final antes da publicação. Enquanto a Release `v1.5.0` ainda não estiver publicada no GitHub Releases, os links diretos abaixo referem-se à última versão estável publicada (**1.4.0**):
 
 - **Instalador Oficial (Recomendado):**  
   [Baixar BaixALL-Setup-1.4.0.exe](https://github.com/ArkanjoV2/BaixALL/releases/download/v1.4.0/BaixALL-Setup-1.4.0.exe)  
@@ -242,3 +246,17 @@ O BaixALL protege o usuário contra o encerramento acidental de tarefas ativas:
    - O desinstalador remove exclusivamente os executáveis da aplicação em `%LOCALAPPDATA%\Programs\BaixALL`.
    - **Nenhum arquivo baixado na sua pasta de Downloads é excluído.**
    - O histórico e as configurações em `%LOCALAPPDATA%\BaixALL` são preservados, permitindo reinstalar o aplicativo no futuro sem perder preferências.
+
+---
+
+## 17. Sessão Opcional do YouTube e Recuperação Anti-Bot (v1.5.0)
+
+> **Nota:** Esta funcionalidade integra o **BaixALL 1.5.0**. Por padrão, o aplicativo permanece desconectado e não envia cookies para nenhuma plataforma.
+
+Quando o YouTube solicitar verificação de segurança (*"Sign in to confirm you're not a bot"*):
+1. Verifique primeiro se há atualização disponível clicando em **"Atualizar yt-dlp"** diretamente no card de erro.
+2. Caso a rede continue exigindo sessão autenticada, clique em **"Conectar Sessão do YouTube"** (ou acesse *Configurações > Sessão do YouTube (Opcional)*):
+   - **Qualquer navegador (Chrome, Edge, Brave, Opera, Firefox):** Em uma janela anônima, faça login no YouTube (de preferência com uma conta secundária), acesse `https://www.youtube.com/robots.txt`, copie os cookies no formato Netscape com uma extensão local confiável, feche a janela anônima e clique em **"Colar Sessão Copiada (1 clique)"** (ou **"Importar Arquivo cookies.txt..."**).
+   - **Firefox instalado no Windows:** Clique em **"Ativar via Firefox"** para utilizar sua sessão logada sem precisar exportar arquivo.
+3. O BaixALL descarta automaticamente cookies de outros domínios, armazena a sessão criptografada com **Windows DPAPI (`CurrentUser`)**, limpa a área de transferência, gera arquivos temporários efêmeros apagados imediatamente após cada execução e envia a sessão **exclusivamente** para URLs do YouTube.
+4. Clique em **"↻ Tentar Novamente"** no item da fila para concluir o download. Para remover os dados a qualquer momento, clique em **"Desconectar e Apagar Sessão"**.
